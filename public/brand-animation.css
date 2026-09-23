@@ -1,0 +1,18 @@
+.brand-dot{position:relative;display:inline-block;flex:0 0 .95em;width:.95em;height:1em;margin-left:-.32em;color:#b6632c;overflow:visible}
+.brand-dot>span{position:absolute;pointer-events:none;opacity:0;transition:opacity .333s ease,transform .4s ease}
+.brand-dot .brand-pulse{left:2px;bottom:4px;width:12px;height:12px;border-radius:0;background:#b6632c;opacity:1}
+.brand-dot .brand-dots{left:-4px;bottom:5px;display:flex;align-items:flex-end;gap:4px;height:22px;transform:translateY(4px)}
+.brand-dot .brand-dots i{display:block;width:9px;height:9px;flex:0 0 9px;border-radius:0;background:#b6632c}
+.brand-dot .brand-question{left:0;bottom:-5px;font:1.03em/1 Tiny5,monospace;color:#b6632c;transform:perspective(150px) rotateY(0deg);transform-origin:center;backface-visibility:visible}
+.brand-dot[data-phase="pulse"] .brand-pulse{animation:brand-color-blink 3.333s ease-in-out both}
+.brand-dot[data-phase="dots"] .brand-pulse,.brand-dot[data-phase="question"] .brand-pulse{opacity:0}
+.brand-dot[data-phase="dots"] .brand-dots{opacity:1;transform:translateY(0)}
+.brand-dot[data-phase="dots"] .brand-dots i:nth-child(1){animation:brand-bounce 1.2s ease-in-out 0s infinite}
+.brand-dot[data-phase="dots"] .brand-dots i:nth-child(2){animation:brand-bounce 1.2s ease-in-out .2s infinite}
+.brand-dot[data-phase="dots"] .brand-dots i:nth-child(3){animation:brand-bounce 1.2s ease-in-out .4s infinite}
+.brand-dot[data-phase="question"] .brand-question{opacity:1;animation:brand-flip 3.333s ease-in-out both}
+@keyframes brand-color-blink{0%,50%,100%{background:#b6632c}25%,75%{background:#282823}}
+@keyframes brand-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes brand-flip{0%{transform:perspective(150px) rotateY(0deg)}100%{transform:perspective(150px) rotateY(360deg)}}
+@media(max-width:540px){.brand-dot .brand-pulse{bottom:3px;width:10px;height:10px}.brand-dot .brand-dots{bottom:4px}.brand-dot .brand-dots i{width:8px;height:8px;flex-basis:8px}.brand-dot .brand-question{bottom:-4px}}
+@media(prefers-reduced-motion:reduce){.brand-dot,.brand-dot>span,.brand-dot *{animation:none!important;transition:none!important}}
