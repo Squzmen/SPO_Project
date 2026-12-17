@@ -1,5 +1,6 @@
-data/*
-!data/app.db
+data/
 node_modules/
 *.log
 .env
+backups/
+deploy/metrics_token

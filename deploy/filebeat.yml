@@ -1,0 +1,16 @@
+filebeat.inputs:
+  - type: filestream
+    id: opros
+    paths:
+      - /var/log/opros/app.log
+      - /var/log/opros/app.log.1
+    parsers:
+      - ndjson:
+          target: opros
+          add_error_key: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+setup.kibana:
+  host: "http://kibana:5601"

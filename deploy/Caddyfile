@@ -1,0 +1,16 @@
+# Reverse proxy with automatic Let's Encrypt certificate. DOMAIN comes from compose.yaml.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Metrics stay inside the Docker network for Prometheus only.
+	@metrics path /api/v1/metrics
+	respond @metrics 404
+	reverse_proxy app:3000
+	log {
+		output stdout
+		format json
+	}
+}

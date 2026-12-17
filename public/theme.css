@@ -1,0 +1,59 @@
+/* Dark theme: hand-written parts. Recolored copies of the light rules are generated into theme-dark.css. */
+html.theme-dark,.dark-scope{color-scheme:dark}
+/* Squares of the page transition keep the background of the theme they were copied from. */
+.pt-face.pt-dark{background-color:#292926;background-image:linear-gradient(90deg,#373733 var(--grid-line),transparent var(--grid-line)),linear-gradient(#373733 var(--grid-line),transparent var(--grid-line))}
+
+/* The switch hangs from the header's bottom border as a small screwed-on tab, right edge flush with the
+   content; theme.js keeps --tab-top / --tab-right in step with the header height and the content padding. */
+.theme-tab{position:absolute;z-index:6;top:var(--tab-top,130px);right:var(--tab-right,34px);padding:0 14px 5px;
+  background:#eeede8;border:1px solid #c8c6bf;border-top:0;border-radius:0 0 4px 4px;box-shadow:2px 3px 0 #d0ccc1}
+.theme-tab::before,.theme-tab::after{content:'';position:absolute;bottom:6px;width:5px;height:5px;border:1px solid #969388;border-radius:50%;
+  background:linear-gradient(135deg,#dddbd3 42%,#8f8c82 44%,#8f8c82 55%,#dddbd3 57%);pointer-events:none}
+.theme-tab::before{left:4px}
+.theme-tab::after{right:4px}
+.dark-scope .theme-tab{background:#22211f;border-color:#3a3935;box-shadow:2px 3px 0 #0b0b0a}
+.dark-scope .theme-tab::before,.dark-scope .theme-tab::after{border-color:#55534d;background:linear-gradient(135deg,#3a3935 42%,#77746b 44%,#77746b 55%,#3a3935 57%)}
+/* Phones: too little room under the header, so the switch becomes a plain right-aligned row. */
+@media(max-width:780px){.theme-tab{position:static;display:flex;justify-content:flex-end;padding:10px 16px 0;background:none;border:0;box-shadow:none}
+  .theme-tab::before,.theme-tab::after{display:none}}
+
+/* Theme switch: light — an orange sun on white, dark — a blue moon on the site's dark background.
+   The knob slides first; theme.js starts the page animation when the slide has finished.
+   button.theme-switch outweighs the global button rules (min-height, padding, offset shadow). */
+button.theme-switch{position:relative;display:block;flex:none;width:60px;height:28px;min-height:0;padding:0;margin:0;border:2px solid #494136;border-radius:3px;
+  background:#fffdf8;box-shadow:1px 2px 0 #aaa194;cursor:pointer;transform:none;
+  transition:background-color .5s ease,border-color .5s ease,box-shadow .2s ease,transform .2s ease}
+button.theme-switch:hover{background:#fffdf8;transform:translateY(-1px);box-shadow:2px 3px 0 #aaa194}
+button.theme-switch:active{transform:translateY(1px);box-shadow:1px 2px 0 #aaa194}
+button.theme-switch:focus-visible{outline:3px solid #d49361;outline-offset:3px}
+/* The knob is centred by computation (top 50% minus half its height), so icons sit exactly mid-height. */
+.theme-switch-knob{position:absolute;left:4px;top:50%;width:19px;height:19px;margin-top:-9.5px;transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.theme-switch svg{position:absolute;inset:0;display:block;width:100%;height:100%;transition:opacity .35s ease,transform .5s cubic-bezier(.65,0,.35,1)}
+.theme-switch .sun{color:#f08a3c;opacity:1;transform:rotate(0)}
+.theme-switch .moon{color:#4da3ff;opacity:0;transform:rotate(-90deg) scale(.6)}
+button.theme-switch[aria-checked=true],button.theme-switch[aria-checked=true]:hover{background:#22211f;border-color:#5b5a54}
+button.theme-switch[aria-checked=true]{box-shadow:1px 2px 0 #0b0b0a}
+button.theme-switch[aria-checked=true]:hover{box-shadow:2px 3px 0 #0b0b0a}
+button.theme-switch[aria-checked=true] .theme-switch-knob{transform:translateX(29px)}
+button.theme-switch[aria-checked=true] .sun{opacity:0;transform:rotate(90deg) scale(.6)}
+button.theme-switch[aria-checked=true] .moon{opacity:1;transform:rotate(0)}
+@media (prefers-reduced-motion:reduce){button.theme-switch,.theme-switch-knob,.theme-switch svg{transition:none}}
+
+/* The page outline stays visible but muted in the dark theme (an inverted #30302c would be nearly white). */
+.site-shell.dark-scope{border-color:#55534c;box-shadow:0 3px 0 #0b0b0a}
+
+/* Error page scene in the dark theme: night water and darker wood; Claude and the float keep their colors. */
+.dark-scope .lake-water{fill:#1c3440}
+.dark-scope .lake-lines path{stroke:#2d5163}
+.dark-scope .ripple{stroke:#5a9ab8}
+.dark-scope .reed-stem{stroke:#5b6e3c}
+.dark-scope .reed-head{fill:#5e3f27}
+.dark-scope .lily-pad{fill:#4c7537}
+.dark-scope .pier-deck{fill:#6e5239}
+.dark-scope .pier-post{fill:#4f3b2a}
+.dark-scope .pier-gaps{stroke:#3f2f21}
+.dark-scope .rod{stroke:#8a6a4f}
+.dark-scope .fishing-line{stroke:#9a968c}
+.dark-scope .claude-says{background:#22211f;border-color:#5b5a54;box-shadow:3px 4px 0 #0b0b0a;color:#e6e4df}
+.dark-scope .claude-says::after{border-top-color:#5b5a54}
+.dark-scope .claude-says::before{border-top-color:#22211f}

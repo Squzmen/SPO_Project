@@ -1,0 +1,38 @@
+/* Page transition: grid squares flip diagonally (see page-transition.js). */
+/* The overlay swallows clicks during the flip; the cursor stays an ordinary arrow (no busy spinner). */
+.pt-overlay{position:fixed;inset:0;z-index:900;overflow:hidden;pointer-events:auto;cursor:default}
+/* Black under every square: hidden while it lies flat, visible at its sides while it turns. */
+.pt-tile{position:absolute;perspective:520px;background:#000}
+.pt-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,scale}
+.pt-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background-color:#deddd8;background-size:var(--grid-size) var(--grid-size);
+  background-image:linear-gradient(90deg,#bebdb5 var(--grid-line),transparent var(--grid-line)),linear-gradient(#bebdb5 var(--grid-line),transparent var(--grid-line))}
+.pt-back{transform:rotateY(180deg)}
+/* Until the pictures are ready the squares are see-through and one DOM copy of the old page (the cover) shows instead. */
+.pt-cover{z-index:0;backface-visibility:visible}
+.pt-pending .pt-tile{background:none}
+.pt-pending .pt-tile .pt-face{background:none}
+.pt-shell{position:absolute;pointer-events:none}
+/* Shading sells the turn: the old face darkens towards the edge-on moment, the new one brightens out of it. */
+/* Layers are promoted up front (will-change), so they are drawn during the still preparation frames,
+   not in the first frame of the flip, where it showed as a ~120 ms hitch. */
+.pt-face::after{content:'';position:absolute;inset:0;background:#2b2924;opacity:0;pointer-events:none;will-change:opacity}
+/* One easing curve over the whole turn (no stop at the edge-on point); the slight shrink is a separate
+   animation of the scale property, so it never interrupts the rotation. */
+.pt-play .pt-card{animation:pt-flip var(--pt-duration) cubic-bezier(.45,0,.55,1) var(--pt-delay) both,pt-dip var(--pt-duration) ease-in-out var(--pt-delay) both}
+.pt-play .pt-front::after{animation:pt-shade-out var(--pt-duration) ease-in var(--pt-delay) both}
+.pt-play .pt-back::after{animation:pt-shade-in var(--pt-duration) ease-out var(--pt-delay) both}
+@keyframes pt-flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes pt-dip{0%,100%{scale:1}50%{scale:.965}}
+/* Going back the squares turn the other way, matching the wave that runs from the right. */
+.pt-reverse.pt-play .pt-card{animation-name:pt-flip-back,pt-dip}
+@keyframes pt-flip-back{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes pt-shade-out{from{opacity:0}50%,to{opacity:.32}}
+@keyframes pt-shade-in{from,50%{opacity:.32}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pt-overlay{display:none}}
+/* Notifications (e.g. "Опрос сохранён" right before navigating) stay above the transition. */
+#toast{z-index:1000}
+/* The page copies on the squares are still pictures. Animated content inside them (the error page lake, the
+   logo, sliders) would otherwise run ~140 times at once and make the flip stutter. */
+.pt-shell,.pt-shell *,.pt-shell *::before,.pt-shell *::after{animation:none!important;transition:none!important}
+.pt-running .site-shell:not(.pt-shell) *{animation-play-state:paused!important}

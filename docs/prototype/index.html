@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Опросник — прототип</title>
+<style>
+/* Low-fidelity wireframes: greys plus the one product accent, so testers react to structure, not polish. */
+:root{--ink:#33312c;--muted:#7a7365;--line:#bdb8ab;--paper:#f4f2ec;--card:#fffdf8;--accent:#e9a46f;--ok:#4f8a5b;--bad:#b4523e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:#dcdad3}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100vh}
+.stage{padding:24px;overflow:auto}
+.device{max-width:1040px;margin:0 auto;background:var(--paper);border:2px solid var(--ink);border-radius:10px;min-height:640px;overflow:hidden}
+.device.mobile{max-width:390px}
+.bar{display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:2px dashed var(--line);flex-wrap:wrap}
+.logo{font:700 24px 'Courier New',monospace;margin-right:auto;cursor:pointer}
+.bar a,.link{color:var(--ink);text-decoration:underline;cursor:pointer}
+.screen{padding:24px 26px 40px}
+h1{font:700 34px 'Courier New',monospace;margin:6px 0 10px}
+h2{font-size:19px;margin:22px 0 10px}
+.eyebrow{font:11px 'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ph{background:repeating-linear-gradient(45deg,#e7e4dc,#e7e4dc 6px,#efece5 6px,#efece5 12px);border:1px dashed var(--line);border-radius:4px;height:12px;margin:6px 0}
+.ph.w60{width:60%}.ph.w40{width:40%}.ph.tall{height:70px}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--card);padding:8px 14px;border-radius:3px;cursor:pointer;font-weight:600;margin:4px 6px 4px 0;box-shadow:3px 3px 0 var(--line)}
+.btn.primary{background:var(--accent)}
+.btn.danger{background:#f2c9bd}
+.chip{display:inline-block;border:1px solid var(--line);padding:3px 10px;border-radius:4px;font-size:12px;margin:2px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.field{border:1.5px solid var(--line);background:#fff;border-radius:4px;padding:8px 10px;color:var(--muted);margin:4px 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:13px}
+.badge{font:11px 'Courier New',monospace;border:1px solid var(--line);padding:2px 6px;border-radius:3px;background:#ebe8df}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:6px;text-align:left}
+.note{border-left:3px solid var(--accent);background:#efe9dc;padding:10px 12px;font-size:13px;margin:12px 0}
+.panel{background:#2f2d29;color:#f1ede4;padding:18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.panel h3{margin:0;font:700 16px 'Courier New',monospace;color:#fff}
+.panel select,.panel button,.panel input{font:inherit;width:100%;padding:8px;border-radius:4px;border:1px solid #6d675b;background:#45423b;color:#fff}
+.panel button{cursor:pointer;background:#e9a46f;color:#222;font-weight:700;border:0}
+.panel button.secondary{background:#45423b;color:#fff;border:1px solid #6d675b}
+.task{background:#45423b;border-radius:4px;padding:12px;min-height:70px}
+.timer{font:700 28px 'Courier New',monospace}
+.log{font:12px 'Courier New',monospace;max-height:220px;overflow:auto;background:#24221f;padding:8px;border-radius:4px;white-space:pre-wrap}
+.hotspot{outline:2px dashed transparent;outline-offset:2px}
+.hints .hotspot{outline-color:#e9a46f}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{order:-1}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="stage"><div class="device" id="device"><div class="bar" id="bar"></div><div class="screen" id="screen"></div></div></div>
+  <aside class="panel" aria-label="Пульт тестирования">
+    <h3>Прототип «Опросник»</h3>
+    <label>Экран<select id="jump"></select></label>
+    <label><input type="checkbox" id="mobile" style="width:auto"> Ширина телефона</label>
+    <label><input type="checkbox" id="hints" style="width:auto"> Подсветить кликабельные зоны</label>
+    <h3>Тестирование</h3>
+    <label>Участник<input id="participant" placeholder="Код, например P1 (без имени)"></label>
+    <label>Сценарий<select id="scenario"></select></label>
+    <div class="task" id="task">Выберите сценарий и нажмите «Начать».</div>
+    <div class="timer" id="timer">00:00</div>
+    <button id="start">Начать</button>
+    <div class="row" style="gap:8px"><button class="secondary" id="fail" style="flex:1">Сдался</button><button class="secondary" id="export" style="flex:1">Экспорт JSON</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <p class="muted" style="color:#bdb6a6">Журнал хранится только в этом браузере. Успех засчитывается автоматически, когда участник попадает на целевой экран.</p>
+  </aside>
+</div>
+<script>
+const signed={value:false};
+const nav=()=>`<span class="logo hotspot" data-go="home">опросник.</span><a class="hotspot" data-go="catalog">Все опросы</a>${signed.value?'<a class="hotspot" data-go="mine">Мои опросы</a><a class="hotspot" data-go="account">Профиль</a>':'<a class="hotspot" data-go="login">Войти</a><span class="btn primary hotspot" data-go="register">Создать аккаунт</span>'}`;
+const card=(t,cat,go='survey')=>`<div class="box hotspot" data-go="${go}" style="cursor:pointer"><span class="badge">${cat}</span><h2 style="margin:8px 0">${t}</h2><div class="ph"></div><div class="ph w60"></div><p class="muted">▤ 5 вопр. · ◉ 12 отв.</p><span class="link">Пройти опрос →</span></div>`;
+const screens={
+  home:{title:'Главная',html:()=>`<div class="eyebrow">Лаборатория мнений</div><h1>ЕСТЬ ВОПРОС.<br>БУДЕТ ОТВЕТ.</h1><p class="muted">Создавайте опросы; отвечать можно без регистрации.</p><span class="btn primary hotspot" data-go="${signed.value?'editor':'register'}">＋ Создать опрос</span><h2>Последние опросы</h2><div class="grid">${card('Как вы учитесь?','Образование')}${card('Любимый формат кино','Развлечения')}</div><span class="btn hotspot" data-go="catalog">Смотреть все опросы</span>`},
+  catalog:{title:'Каталог',html:()=>`<div class="eyebrow">Каталог / исследуйте</div><h1>Все опросы</h1><div class="row"><div class="field" style="flex:1">⌕ Найти опрос по названию…</div><div class="field">Все категории ▾</div><div class="field">Сначала новые ▾</div><span class="btn primary">Найти</span></div><div><span class="chip on">Все темы</span><span class="chip">Образование</span><span class="chip">Технологии</span><span class="chip">Работа</span></div><div class="grid">${card('Как вы учитесь?','Образование')}${card('Удалёнка или офис?','Работа')}${card('Любимый формат кино','Развлечения')}</div><span class="btn">Загрузить ещё 30 опросов</span>`},
+  survey:{title:'Прохождение опроса',html:()=>`<span class="link hotspot" data-go="catalog">← Все опросы</span><div class="box"><span class="badge">Образование</span><h1>Как вы учитесь?</h1><p class="muted">Автор · 3 вопр. · ~2 мин.</p>${signed.value?'<span class="btn hotspot" data-go="editor">Использовать как шаблон</span>':''}</div><p class="muted">Ответы анонимны. Поля со звёздочкой обязательны.</p><div class="box"><b>1. Какой формат удобнее? *</b><p>○ Онлайн<br>○ Очно</p></div><div class="box"><b>2. Оцените опыт *</b><table><tr><th></th><th>Плохо</th><th>Нормально</th><th>Отлично</th></tr><tr><td>Содержание</td><td>○</td><td>○</td><td>○</td></tr><tr><td>Практика</td><td>○</td><td>○</td><td>○</td></tr></table></div><div class="box"><b>3. Ваш совет</b><div class="ph tall"></div></div><span class="btn primary hotspot" data-go="thanks">Отправить ответы →</span>`},
+  thanks:{title:'Благодарность',html:()=>`<div class="box" style="text-align:center"><div class="eyebrow">Мнение принято / спасибо</div><h1>✓</h1><h2>Спасибо за ваше мнение!</h2><span class="btn primary hotspot" data-go="catalog">Найти другой опрос →</span></div>`},
+  login:{title:'Вход',html:()=>`<div class="box" style="max-width:420px;margin:auto"><h1>Войти</h1><div class="muted">Email</div><div class="field">you@example.com</div><div class="muted">Пароль</div><div class="field">••••••••</div><span class="btn primary hotspot" data-go="mine" data-sign="1">Войти →</span><p class="muted">Нет аккаунта? <span class="link hotspot" data-go="register">Регистрация</span></p></div>`},
+  register:{title:'Регистрация',html:()=>`<div class="box" style="max-width:420px;margin:auto"><h1>Создать аккаунт</h1><div class="muted">Как вас зовут</div><div class="field">Ваше имя</div><div class="muted">Email</div><div class="field">you@example.com</div><div class="muted">Пароль</div><div class="field">Не менее 8 символов</div><span class="btn primary hotspot" data-go="mine" data-sign="1">Зарегистрироваться →</span></div>`},
+  mine:{title:'Мои опросы',html:()=>`<div class="row"><div><div class="eyebrow">Личный кабинет / опросы</div><h1>Мои опросы</h1></div><span class="btn primary hotspot" data-go="editor" style="margin-left:auto">＋ Создать опрос</span></div><div class="grid"><div class="box"><span class="badge">Опубликован</span><h2>Как вы учитесь?</h2><p class="muted">◉ 12 отв.</p><span class="btn hotspot" data-go="locked">Редактор</span><span class="btn hotspot" data-go="results">Результаты</span><span class="btn">Закрыть</span><span class="link">Копия</span> <span class="link">Удалить</span></div><div class="box"><span class="badge">Черновик</span><h2>Новый опрос</h2><span class="btn hotspot" data-go="editor">Редактор</span></div></div>`},
+  editor:{title:'Редактор',html:()=>`<span class="link hotspot" data-go="mine">← Мои опросы</span><h1>Новый опрос</h1><div class="box"><div class="muted">Название</div><div class="field">Что вы хотите узнать?</div><div class="muted">Категория</div><div class="field">Образование ▾</div></div><div class="box"><div class="row"><b>01</b><div class="field">Один вариант ▾</div><span class="muted">↑ ↓ ×</span></div><div class="field">Введите вопрос</div><div class="field">○ Вариант 1</div><div class="field">○ Вариант 2</div><span class="link">＋ Добавить вариант</span></div><span class="btn">＋ Добавить вопрос</span><div class="row"><span class="btn hotspot" data-go="mine">Сохранить</span><span class="btn primary hotspot" data-go="survey">Опубликовать</span></div>`},
+  locked:{title:'Редактор (есть ответы)',html:()=>`<span class="link hotspot" data-go="mine">← Мои опросы</span><h1>Редактирование</h1><div class="note">У опроса уже есть ответы, вопросы заблокированы. Название, описание и категорию менять можно.</div><div class="box"><div class="field">Как вы учитесь?</div><div class="field">Образование ▾</div><span class="btn primary hotspot" data-go="mine">Сохранить</span><span class="btn hotspot" data-go="editor">Создать копию с вопросами</span></div>`},
+  results:{title:'Результаты',html:()=>`<span class="link hotspot" data-go="mine">← Мои опросы</span><h1>Результаты</h1><div class="box"><h1>12</h1><p class="muted">Всего ответов</p><span class="btn">Обновить</span><p class="muted">Выгрузка результатов</p><span class="btn hotspot" data-go="exported">Сводка CSV</span><span class="btn hotspot" data-go="exported">Анкеты CSV</span><span class="btn">JSON</span><span class="btn">XML</span></div><div class="box"><b>1. Какой формат удобнее?</b><p>Онлайн — 8 · 67%</p><div class="ph"></div><p>Очно — 4 · 33%</p><div class="ph w40"></div></div><h2>Анкеты участников</h2><div class="box"><div class="row"><span class="badge">Анкета № 12</span><span class="muted">2026-10-21 12:00</span><span class="btn danger hotspot" data-go="deleted" style="margin-left:auto">Удалить</span></div><p class="muted">1. Формат — Онлайн · 2. Содержание: Отлично</p></div>`},
+  exported:{title:'Файл выгружен',html:()=>`<div class="box" style="text-align:center"><h2>Файл opros-1-responses.csv сохранён</h2><p class="muted">Откроется в Excel: одна строка — одна анкета.</p><span class="btn hotspot" data-go="results">← К результатам</span></div>`},
+  deleted:{title:'Анкета удалена',html:()=>`<div class="box"><h2>Удалить анкету?</h2><p class="muted">Ответы исчезнут из результатов.</p><span class="btn hotspot" data-go="results">Отмена</span><span class="btn danger hotspot" data-go="results">Удалить</span></div>`},
+  account:{title:'Профиль и токены',html:()=>`<div class="eyebrow">Личный кабинет / профиль</div><h1>Профиль</h1><div><span class="chip">Имя</span><span class="chip">Пароль</span><span class="chip">Токены API</span><span class="chip">Журнал</span><span class="chip">Удаление</span></div><div class="box"><b>Токены API</b><p class="muted">Для скриптов и интеграций. <span class="link hotspot" data-go="api">Документация API</span></p><div class="field">Название: выгрузка в таблицу</div><p>☑ surveys:read ☐ surveys:write ☑ results:read</p><div class="field">90 дней ▾</div><span class="btn primary hotspot" data-go="token">Выпустить токен</span></div><div class="box"><b>Журнал безопасности</b><table><tr><td>21.10 12:00</td><td>Вход</td></tr><tr><td>20.10 18:30</td><td>Неудачный вход</td></tr></table></div><div class="box" style="border-color:var(--bad)"><b>Удалить аккаунт</b><div class="field">Пароль для подтверждения</div><span class="btn danger">Удалить аккаунт</span></div>`},
+  token:{title:'Токен выпущен',html:()=>`<h1>Профиль</h1><div class="note"><b>Скопируйте токен сейчас — он показывается один раз.</b><div class="field" style="color:var(--ink);font-family:monospace">opr_Xk3…9fQ</div><span class="btn hotspot" data-go="copied">Скопировать</span></div><div class="box"><b>Выгрузка в таблицу</b> <span class="badge">surveys:read</span> <span class="badge">results:read</span><span class="link" style="float:right">Отозвать</span></div>`},
+  copied:{title:'Токен скопирован',html:()=>`<div class="box"><h2>Токен скопирован в буфер обмена</h2><span class="btn hotspot" data-go="account">← К профилю</span> <span class="btn hotspot" data-go="api">Как использовать токен</span></div>`},
+  api:{title:'Документация API',html:()=>`<div class="eyebrow">Разработчикам / REST API v1</div><h1>API</h1><div class="box"><b>Как начать</b><ol class="muted"><li>Базовый адрес /api/v1</li><li>Authorization: Bearer opr_…</li><li>?format=json|xml|csv</li></ol></div><div><span class="chip on">Все</span><span class="chip">Опросы</span><span class="chip">Ответы</span><span class="chip">Токены API</span></div><div class="box"><span class="badge">GET</span> <b>/surveys</b> <span class="muted">Каталог</span></div><div class="box"><span class="badge">POST</span> <b>/surveys/{id}/responses</b> <span class="muted">Отправить анкету</span></div>`},
+};
+// Scenarios mirror docs/USABILITY.md; "goal" is the screen that counts as success.
+const scenarios=[
+  {id:'T1',text:'Найдите опрос про учёбу и ответьте на него.',start:'home',goal:'thanks',signed:false},
+  {id:'T2',text:'Зарегистрируйтесь и опубликуйте новый опрос.',start:'home',goal:'survey',signed:false,needs:['editor']},
+  {id:'T3',text:'Узнайте, сколько человек выбрали «Онлайн» в опросе «Как вы учитесь?», и выгрузите все анкеты в файл.',start:'mine',goal:'exported',signed:true},
+  {id:'T4',text:'В опросе появился спам-ответ. Удалите его.',start:'mine',goal:'deleted',signed:true},
+  {id:'T5',text:'Вы хотите изменить вопрос в опросе, на который уже ответили. Сделайте так, чтобы можно было задать новый вариант вопроса.',start:'mine',goal:'editor',signed:true,needs:['locked']},
+  {id:'T6',text:'Дайте скрипту доступ только на чтение результатов и сохраните ключ.',start:'home',goal:'copied',signed:true},
+  {id:'T7',text:'Посмотрите, не пытался ли кто-то войти в ваш аккаунт.',start:'home',goal:'account',signed:true},
+];
+let current='home',run=null,tick=null;const log=[];
+// localStorage keeps the log between sessions; memory covers browsers that block storage for file:// pages.
+let memory=[];
+const store={get(){try{return JSON.parse(localStorage.getItem('opros-proto-log')||'null')??memory;}catch{return memory;}},set(v){memory=v;try{localStorage.setItem('opros-proto-log',JSON.stringify(v));}catch{}}};
+function show(id){
+  current=id;document.querySelector('#bar').innerHTML=nav();document.querySelector('#screen').innerHTML=screens[id].html();document.querySelector('#jump').value=id;
+  if(run){run.path.push(id);if(id===run.goal&&(!run.needs||run.needs.every(n=>run.path.includes(n))))finish('успех');}
+}
+function finish(result){
+  const s=Math.round((Date.now()-run.started)/1000),entry={participant:document.querySelector('#participant').value||'—',scenario:run.id,result,seconds:s,clicks:run.path.length-1,path:run.path.join(' → '),at:new Date().toISOString()};
+  const all=store.get();all.push(entry);store.set(all);clearInterval(tick);run=null;renderLog();
+  document.querySelector('#task').textContent=`${entry.scenario}: ${result}, ${s} с, ${entry.clicks} переходов. Попросите оценить сложность задачи от 1 до 7.`;
+}
+function renderLog(){document.querySelector('#log').textContent=store.get().slice(-12).map(e=>`${e.participant} ${e.scenario} ${e.result} ${e.seconds}s ${e.clicks}кл`).join('\n')||'Журнал пуст';}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.sign)signed.value=true;show(t.dataset.go);});
+const jump=document.querySelector('#jump');jump.innerHTML=Object.entries(screens).map(([k,v])=>`<option value="${k}">${v.title}</option>`).join('');jump.onchange=()=>show(jump.value);
+const sc=document.querySelector('#scenario');sc.innerHTML=scenarios.map(s=>`<option value="${s.id}">${s.id}. ${s.text.slice(0,48)}…</option>`).join('');
+document.querySelector('#start').onclick=()=>{const s=scenarios.find(x=>x.id===sc.value);signed.value=s.signed;run={...s,started:Date.now(),path:[]};document.querySelector('#task').textContent=s.text;clearInterval(tick);tick=setInterval(()=>{const t=Math.round((Date.now()-run.started)/1000);document.querySelector('#timer').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;},500);show(s.start);};
+document.querySelector('#fail').onclick=()=>{if(run)finish('не выполнено');};
+document.querySelector('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store.get(),null,2)],{type:'application/json'}));a.download='usability-log.json';a.click();};
+document.querySelector('#mobile').onchange=e=>document.querySelector('#device').classList.toggle('mobile',e.target.checked);
+document.querySelector('#hints').onchange=e=>document.body.classList.toggle('hints',e.target.checked);
+renderLog();show('home');
+</script>
+</body>
+</html>

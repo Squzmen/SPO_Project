@@ -1,0 +1,12 @@
+{
+  "note": "tests/stall.js on a copy of the seeded database, 25 s each; a stall is a pause of the event loop over 50 ms",
+  "unbrokenStream": [
+    {"mode": "main thread, automatic checkpoint every 1000 pages (stage 1)", "answers": 1246, "stallsOver50ms": 20, "stalledMs": 5838, "maxStallMs": 458},
+    {"mode": "worker thread, automatic checkpoint only at 8000 pages (stage 2)", "answers": 1917, "stallsOver50ms": 5, "stalledMs": 688, "maxStallMs": 210}
+  ],
+  "bursts20Every700ms": [
+    {"mode": "main thread, automatic checkpoint every 1000 pages (stage 1)", "answers": 720, "stallsOver50ms": 12, "stalledMs": 2798, "maxStallMs": 337},
+    {"mode": "worker thread, automatic checkpoint only at 8000 pages (stage 2)", "answers": 720, "stallsOver50ms": 2, "stalledMs": 110, "maxStallMs": 55}
+  ],
+  "checkpointCost": "≈300 ms fixed + ≈0.085 ms per log page; one answer writes ≈18 pages"
+}

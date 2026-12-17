@@ -1,0 +1,28 @@
+# Alert thresholds are starting points; tune them once real traffic is known.
+groups:
+  - name: opros
+    rules:
+      - alert: OprosDown
+        expr: up{job="opros"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Приложение не отвечает на /api/v1/metrics 2 минуты" }
+      - alert: OprosServerErrors
+        expr: sum(rate(opros_http_requests_total{status=~"5.."}[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Ошибки 5xx чаще 3 в минуту" }
+      - alert: OprosSlowRequests
+        expr: (sum(rate(opros_http_request_duration_ms_bucket{le="500"}[5m])) / sum(rate(opros_http_request_duration_ms_count[5m]))) < 0.95
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Меньше 95% запросов укладываются в 500 мс" }
+      - alert: OprosRateLimited
+        expr: sum(rate(opros_http_requests_total{status="429"}[5m])) > 1
+        for: 10m
+        labels: { severity: info }
+        annotations: { summary: "Много ответов 429: возможен перебор паролей или спам" }
+      - alert: OprosDatabaseLarge
+        expr: opros_database_size_bytes > 1e9
+        labels: { severity: info }
+        annotations: { summary: "БД больше 1 ГБ: пора планировать переход на PostgreSQL" }

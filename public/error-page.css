@@ -1,0 +1,55 @@
+/* Error page: huge pixel code, its meaning, and the fishing scene (see error-page.js). */
+.error-page{text-align:center;padding:6px 0 28px}
+.error-code{font:400 clamp(120px,22vw,260px)/.88 Tiny5,monospace;letter-spacing:.04em;margin:0}
+.error-meaning{font:400 clamp(30px,4.4vw,52px)/1.1 Tiny5,monospace;margin:10px 0 18px}
+.error-scene{position:relative;max-width:780px;margin:0 auto 28px}
+.lake{display:block;width:100%;height:auto;overflow:visible}
+
+/* Scene colors (the dark theme overrides water and wood in theme.css; Claude stays orange in both). */
+.lake-water{fill:#b7d8e6}
+.lake-lines path{fill:none;stroke:#8dbdd1;stroke-width:2;stroke-linecap:round}
+.reed-stem{fill:none;stroke:#6f8a42;stroke-width:3;stroke-linecap:round}
+.reed-head{fill:#7b5232}
+.lily-pad{fill:#86ad5f}
+.lily-flower path{fill:#f3a6c4}
+.lily-center{fill:#f6cf5e}
+.pier-deck{fill:#b98d63}
+.pier-post{fill:#8f6a48}
+.pier-gaps{fill:none;stroke:#7a5a3d;stroke-width:2}
+.clawd-body{fill:#d97757}
+.clawd-eye{fill:#2b2724}
+.rod{fill:none;stroke:#5b4636;stroke-width:3;stroke-linecap:round}
+.fishing-line{fill:none;stroke:#5f594d;stroke-width:1}
+.bobber-top{fill:#e14d36;stroke:#3a3530;stroke-width:1}
+.bobber-bottom{fill:#fffaf0;stroke:#3a3530;stroke-width:1}
+.bobber-stick{fill:#3a3530}
+
+/* Ripples leave the float as two rings, the whole set repeating every 2 seconds. */
+.ripple{fill:none;stroke:#5f9fbb;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple var(--ripple-ms,2s) ease-out infinite}
+.ripple-2{animation-delay:.35s}
+@keyframes ripple{0%{transform:scale(.2);opacity:.9}75%{transform:scale(1.9);opacity:0}100%{transform:scale(1.9);opacity:0}}
+/* The float rocks gently on its own; a bite (added by error-page.js) yanks it under and back. */
+.bobber-body{animation:bob 2s ease-in-out infinite}
+.bobber-body.biting{animation:bite .9s ease-in-out}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+@keyframes bite{0%{transform:translateY(0)}15%{transform:translateY(6px)}30%{transform:translateY(-2px)}48%{transform:translateY(7px)}68%{transform:translateY(-1px)}100%{transform:translateY(0)}}
+.reed{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite alternate}
+.reed:nth-child(2n){animation-duration:5.5s;animation-delay:-1.5s}
+.reed:nth-child(3n){animation-duration:3.8s;animation-delay:-.7s}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+
+/* Claude's speech bubble, anchored above the mascot's head; the text is typed in by error-page.js. */
+/* Placed by error-page.js (left, top = bubble bottom, --tail = tail x); always one line, width fixed to the full line. */
+.claude-says{position:absolute;left:62%;top:30%;transform:translateY(-100%);white-space:nowrap;box-sizing:border-box;
+  padding:10px 14px;background:#fffdf8;border:2px solid #494136;border-radius:3px;box-shadow:3px 4px 0 #aaa194;
+  font-size:15px;line-height:1.35;text-align:left;color:#2c2a25;transition:opacity .6s ease;animation:bubble-in .25s ease-out}
+.claude-says::after{content:'';position:absolute;left:var(--tail,24px);bottom:-10px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top:10px solid #494136}
+.claude-says::before{content:'';position:absolute;left:var(--tail,24px);bottom:-6px;margin-left:-5px;z-index:1;border:5px solid transparent;border-bottom:0;border-top:7px solid #fffdf8}
+.claude-says.leaving{opacity:0}
+.claude-text::after{content:'▌';margin-left:1px;color:#d97757;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+@keyframes bubble-in{from{opacity:0;transform:translateY(calc(-100% + 6px))}}
+/* On narrow screens the scene shrinks but the bubble does not: leave room above it so it never covers the heading. */
+@media(max-width:780px){.error-scene{margin-top:40px}}
+@media(max-width:540px){.claude-says{font-size:12px;padding:7px 9px}.error-scene{margin-top:56px}}
+@media (prefers-reduced-motion:reduce){.ripple,.bobber-body,.reed,.claude-says,.claude-text::after{animation:none}.ripple{opacity:.5}}

@@ -1,1 +1,22 @@
-{"name":"oprosnik","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node server.js","test":"node --test tests/*.test.js","test:load":"node tests/load.js"}}
+{
+  "name": "oprosnik",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node tools/check-js.js",
+    "test": "node --test tests/*.test.js",
+    "test:load": "node tests/load.js",
+    "test:smoke": "node tests/smoke.js",
+    "test:docker": "node tests/docker-smoke.js",
+    "test:browser": "node tests/browser.js",
+    "seed": "node tests/seed.js",
+    "build:theme": "node tools/build-dark-theme.mjs",
+    "test:perf": "node tests/perf.js",
+    "test:browser-perf": "node tests/browser-perf.js",
+    "profile:top": "node tests/profile-top.js",
+    "test:stall": "node tests/stall.js"
+  }
+}

@@ -1,0 +1,40 @@
+// Profile: name, password, API tokens, security log and account deletion.
+const SCOPES={'surveys:read':'Чтение своих опросов, включая черновики','surveys:write':'Создание, изменение и удаление опросов','results:read':'Результаты и анкеты участников'};
+const EVENTS={register:'Регистрация',login:'Вход',login_failed:'Неудачный вход',account_locked:'Вход заблокирован на 15 минут',logout:'Выход',profile_updated:'Изменено имя',password_changed:'Изменён пароль',token_created:'Выпущен токен',token_revoked:'Отозван токен',survey_deleted:'Удалён опрос'};
+const date=v=>v?new Date(v.includes('T')?v:v.replace(' ','T')+'Z').toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'}):'—';
+
+export async function accountPage({app,api,esc,toast,user,version,current,confirmAction,setUser}){
+  if(!user){location.hash='#/login';return;}
+  const [me,tokens,events]=await Promise.all([api('/users/me'),api('/users/me/tokens'),api('/users/me/events')]);
+  if(version!==current())return;
+  const tokenRow=t=>`<div class="token-row ${t.expired?'expired':''}"><div><strong>${esc(t.name)}</strong><code>${esc(t.prefix)}…</code><div class="token-scopes">${t.scopes.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div><p class="muted">Создан ${date(t.created)} · ${t.expired?'истёк':'действует до '+date(t.expires)} · ${t.lastUsed?'использован '+date(t.lastUsed):'ещё не использовался'}</p></div><button type="button" class="text-button" data-revoke="${t.id}" data-name="${esc(t.name)}">Отозвать</button></div>`;
+  app.innerHTML=`<div class="narrow account">
+    <section class="catalog-top"><div><div class="eyebrow">Личный кабинет / профиль</div><h1 class="page-title">Профиль</h1><p class="muted">${esc(me.email)} · опросов: ${me.stats.surveys} · получено ответов: ${me.stats.responses}</p></div><a class="button secondary" href="#/mine">Мои опросы</a></section>
+    <nav class="account-nav" aria-label="Разделы профиля"><a class="chip" href="#account-name">Имя</a><a class="chip" href="#account-password">Пароль</a><a class="chip" href="#account-tokens">Токены API</a><a class="chip" href="#account-events">Журнал безопасности</a><a class="chip" href="#account-delete">Удаление</a></nav>
+    <form class="panel" id="account-name"><h3>Как вас зовут</h3><p class="muted">Имя видно участникам на карточках ваших опросов.</p><label class="field"><span>Имя</span><input name="name" required maxlength="80" autocomplete="name" value="${esc(me.name)}"></label><button type="submit">Сохранить имя</button></form>
+    <form class="panel" id="account-password"><h3>Пароль</h3><p class="muted">После смены пароля другие устройства выйдут из аккаунта. Это устройство останется в системе.</p><label class="field"><span>Текущий пароль</span><input name="currentPassword" type="password" required autocomplete="current-password"></label><label class="field"><span>Новый пароль</span><input name="newPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Не менее 8 символов, лучше фраза"></label><button type="submit">Сменить пароль</button></form>
+    <section class="panel" id="account-tokens"><h3>Токены API</h3><p class="muted">Токен позволяет скрипту или другой программе работать с вашими опросами через <a href="#/api">REST API</a> без пароля. Выдавайте только нужные права и отзывайте неиспользуемые токены.</p>
+      <form id="token-form"><label class="field"><span>Название</span><input name="name" required maxlength="80" placeholder="Например, выгрузка в таблицу"></label>
+        <fieldset class="field scope-list"><legend>Права</legend>${Object.entries(SCOPES).map(([s,l])=>`<label class="check-label"><input type="checkbox" name="scopes" value="${s}" ${s!=='surveys:write'?'checked':''}><span><code>${s}</code> — ${l}</span></label>`).join('')}</fieldset>
+        <label class="field"><span>Срок действия</span><select name="days"><option value="7">7 дней</option><option value="30">30 дней</option><option value="90" selected>90 дней</option><option value="365">1 год</option></select></label>
+        <button type="submit">Выпустить токен</button></form>
+      <div id="new-token" role="status"></div>
+      <div class="token-list">${tokens.items.length?tokens.items.map(tokenRow).join(''):'<p class="muted">Токенов пока нет.</p>'}</div></section>
+    <section class="panel" id="account-events"><h3>Журнал безопасности</h3><p class="muted">Последние 50 событий аккаунта. Записи хранятся 90 дней; IP-адреса не сохраняются.</p>${events.items.length?`<div class="table-scroll" tabindex="0" role="region" aria-label="Журнал безопасности"><table class="rating-table event-table"><thead><tr><th scope="col">Когда</th><th scope="col">Событие</th><th scope="col">Подробности</th></tr></thead><tbody>${events.items.map(e=>`<tr><td>${date(e.created)}</td><th scope="row">${esc(EVENTS[e.event]||e.event)}</th><td>${esc(e.detail||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Событий пока нет.</p>'}</section>
+    <form class="panel danger-zone" id="account-delete"><h3>Удалить аккаунт</h3><p class="muted">Будут безвозвратно удалены аккаунт, все ваши опросы, собранные ответы, токены и журнал. Перед удалением выгрузите нужные результаты.</p><label class="field"><span>Пароль для подтверждения</span><input name="password" type="password" required autocomplete="current-password"></label><button type="submit" class="danger">Удалить аккаунт</button></form>
+  </div>`;
+  const busy=async(form,fn)=>{const b=form.querySelector('[type=submit]');b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)));}catch(e){toast(e.message);}finally{b.disabled=false;}};
+  document.querySelector('#account-name').onsubmit=e=>{e.preventDefault();busy(e.target,async data=>{const updated=await api('/users/me','PATCH',data);setUser({...user,name:updated.name});toast('Имя сохранено');});};
+  document.querySelector('#account-password').onsubmit=e=>{e.preventDefault();busy(e.target,async data=>{await api('/users/me/password','PUT',data);e.target.reset();toast('Пароль изменён');});};
+  document.querySelector('#token-form').onsubmit=e=>{e.preventDefault();const form=e.target;busy(form,async()=>{
+    const data=new FormData(form),token=await api('/users/me/tokens','POST',{name:data.get('name'),scopes:data.getAll('scopes'),days:Number(data.get('days'))});
+    form.reset();document.querySelector('.token-list').insertAdjacentHTML('afterbegin',tokenRow(token));document.querySelector('.token-list>p')?.remove();bindRevoke();
+    const box=document.querySelector('#new-token');
+    box.innerHTML=`<div class="notice token-secret"><strong>Скопируйте токен сейчас — он показывается один раз.</strong><code id="token-value">${esc(token.token)}</code><div class="actions"><button type="button" class="secondary" id="copy-token">Скопировать</button></div><p>Передавайте его в заголовке <code>Authorization: Bearer …</code></p></div>`;
+    document.querySelector('#copy-token').onclick=async()=>{try{await navigator.clipboard.writeText(token.token);toast('Токен скопирован');}catch{toast('Выделите токен и скопируйте вручную');}};
+  });};
+  const bindRevoke=()=>document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=()=>confirmAction('Отозвать токен?',`Программы, использующие токен «${b.dataset.name}», сразу потеряют доступ.`,'Отозвать',async()=>{await api('/users/me/tokens/'+b.dataset.revoke,'DELETE');b.closest('.token-row').remove();toast('Токен отозван');}));
+  bindRevoke();
+  document.querySelector('#account-delete').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));confirmAction('Удалить аккаунт навсегда?','Опросы, ответы и токены будут удалены. Это действие нельзя отменить.','Удалить навсегда',async()=>{await api('/users/me','DELETE',data);setUser(null);toast('Аккаунт удалён');location.hash='#/';});};
+  document.querySelectorAll('.account-nav a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});});
+}

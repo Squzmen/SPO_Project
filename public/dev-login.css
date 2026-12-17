@@ -1,0 +1,11 @@
+/* DEV-LOGIN: quick sign-in panel. Deliberately looks like a test fixture, not part of the product. */
+.dev-login{position:relative;max-width:600px;margin:-18px auto 48px;padding:30px 34px 32px;border:2px dashed #b6632c;border-radius:3px;background:repeating-linear-gradient(135deg,transparent,transparent 8px,#b6632c0d 8px,#b6632c0d 10px),#f7efe4}
+.dev-login-tag{position:absolute;top:-13px;left:24px;background:#33312c;color:#ffd7b8;font:700 12px 'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;border-radius:3px}
+.dev-login h2{font-size:21px;margin:6px 0 8px}
+.dev-login p{margin:0 0 18px;color:#6d6455;font-size:14px;line-height:1.55}
+.dev-login code{font-family:'Courier New',monospace}
+.dev-login-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dev-login-account{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:0;padding:14px;font-size:15px;line-height:1.3;height:100%}
+.dev-login-account code{font-size:12px;color:#7a5a3f;overflow-wrap:anywhere}
+.dev-login-account small{font-size:12px;font-weight:400;color:#6d6455}
+@media(max-width:700px){.dev-login{margin:-10px 16px 36px;padding:26px 18px 20px}.dev-login-grid{grid-template-columns:1fr}}

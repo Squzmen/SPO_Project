@@ -1,0 +1,20 @@
+rule_files: [alerts.yml]
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - series: 'up{job="opros",instance="app:3000"}'
+        values: '1 0 0 0 0 0'
+      - series: 'opros_http_requests_total{status="500"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OprosDown
+        exp_alerts:
+          - exp_labels: {job: opros, instance: "app:3000", severity: critical}
+            exp_annotations: {summary: "Приложение не отвечает на /api/v1/metrics 2 минуты"}
+      - eval_time: 8m
+        alertname: OprosServerErrors
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "Ошибки 5xx чаще 3 в минуту"}

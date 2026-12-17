@@ -1,22 +1,135 @@
+# docker compose up -d                                   — приложение на 127.0.0.1:3000
+# docker compose --profile proxy up -d                   — плюс Caddy с HTTPS (нужны DOMAIN и DNS)
+# docker compose --profile proxy --profile monitoring up -d — плюс Prometheus с правилами оповещений
 services:
   app:
     build: .
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - survey-data:/app/data
+      - app-logs:/app/logs
     environment:
-      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${APP_PORT:-3000}}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Behind the proxy profile set TRUST_PROXY=true, so rate limits see real client addresses.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Local-testing helpers stay off on a server: quick-login panel and imitation password reset.
+      DEV_LOGIN: ${DEV_LOGIN:-off}
+      SIMULATED_RESET: ${SIMULATED_RESET:-off}
+      METRICS_TOKEN_FILE: /run/secrets/metrics_token
+      ANALYTICS_ENABLED: ${ANALYTICS_ENABLED:-off}
+      LOG_PATH: /app/logs/app.log
+    secrets:
+      - metrics_token
+    read_only: true
+    tmpfs:
+      - /tmp
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    stop_grace_period: 15s
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
+  proxy:
+    image: caddy:2.8.4
+    profiles: [proxy]
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  prometheus:
+    image: prom/prometheus:v2.53.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    secrets:
+      - metrics_token
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    profiles: [monitoring]
+    command:
+      - --path.procfs=/host/proc
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.loadavg
+    volumes:
+      - /proc:/host/proc:ro
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+    profiles: [logging]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      node.store.allow_mmap: 'false'
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elastic-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.26
+    profiles: [logging]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      TELEMETRY_ENABLED: 'false'
+    ports:
+      - "127.0.0.1:${KIBANA_PORT:-5601}:5601"
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.19.26
+    profiles: [logging]
+    user: "0"
+    command: ["-e", "--strict.perms=false"]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    volumes:
+      - ./deploy/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - app-logs:/var/log/opros:ro
+      - filebeat-data:/usr/share/filebeat/data
+
+secrets:
+  metrics_token:
+    file: ${METRICS_TOKEN_PATH:-./deploy/metrics_token}
+
 volumes:
   survey-data:
+  caddy-data:
+  caddy-config:
+  prometheus-data:
+  app-logs:
+  elastic-data:
+  filebeat-data:

@@ -1,9 +1,10 @@
-data/backups
-data/*.db-wal
-data/*.db-shm
+data/
 node_modules
 .git
 *.pdf
 tests
 docs
 .env
+backups
+deploy
+data/backups
