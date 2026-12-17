@@ -24,7 +24,7 @@ npm start
 - [Возможности приложения и сценарии проверки](docs/defense/02-features.docx)
 - [Техническая презентация с диаграммами](docs/defense/03-project.pptx) и [текст по 12 слайдам](docs/defense/03-technical-speech.docx)
 - [Инструкция в Word](docs/defense/04-README.docx) и [ссылки на исходный код](docs/defense/05-repository.docx)
-- Три локальных прогона 17 декабря 2026 года на копиях базы с 40 000 анкетами — [первый](docs/perf/defense-20261217.json), [второй](docs/perf/defense-20261217-2.json), [третий](docs/perf/defense-20261217-3.json).
+- Результаты трёх локальных прогонов на копиях базы с 40 000 анкетами — [первый](docs/perf/defense-20261217.json), [второй](docs/perf/defense-20261217-2.json), [третий](docs/perf/defense-20261217-3.json).
 
 ## Настройка базы
 
